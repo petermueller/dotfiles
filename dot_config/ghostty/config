@@ -1,2 +1,3 @@
 font-family = "FiraCode Nerd Font Mono"
 font-size = 14
+shell-integration-features = cursor,no-sudo,title,ssh-terminfo,ssh-env,path
