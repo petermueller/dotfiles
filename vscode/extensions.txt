@@ -4,6 +4,7 @@
 aaron-bond.better-comments                 # Annotate/Color TODOs
 alexanderbast.vscode-snazzy                # Colors/Themes
 aliariff.auto-add-brackets
+anthropic.claude-code
 attilabuti.mustache-syntax-vscode
 bierner.markdown-preview-github-styles
 bmarkovic.haproxy
@@ -11,6 +12,7 @@ bradlc.vscode-tailwindcss
 csstools.postcss
 eamodio.gitlens
 elixir-tools.elixir-tools
+ExpertLSP.expert                           # the Elixir formatter in settings.json
 file-icons.file-icons
 florinpatrascu.vscode-elixir-snippets
 github.vscode-github-actions
