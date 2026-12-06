@@ -23,7 +23,7 @@
   "[markdown]": {},
   // "elixirLS.mixEnv": "dev",
   "[elixir]": {
-    "editor.defaultFormatter": "JakeBecker.elixir-ls",
+    "editor.defaultFormatter": "ExpertLSP.expert",
     "editor.rulers": [
       98
     ]
@@ -113,5 +113,17 @@
   "elixir-tools.nextLS.experimental.completions.enable": true,
   "elixir-tools.nextLS.spitfire": true,
   "chat.commandCenter.enabled": false,
-  "gitlens.launchpad.indicator.enabled": false
+  "gitlens.launchpad.indicator.enabled": false,
+  "[csv]": {
+    "editor.inlayHints.maximumLength": 0
+  },
+  "docker.extension.enableComposeLanguageServer": false,
+  "yaml.disableSchemaDetection": [
+    "**/.github/workflows/*.yml",
+    "**/.github/workflows/*.yaml",
+    "**/.gitea/workflows/*.yml",
+    "**/.gitea/workflows/*.yaml",
+    "**/.forgejo/workflows/*.yml",
+    "**/.forgejo/workflows/*.yaml"
+  ]
 }
