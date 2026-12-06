@@ -1,0 +1,15 @@
+#!/bin/sh
+#MISE description="Install atuin with its own installer, the method its docs recommend"
+set -eu
+
+if command -v atuin >/dev/null 2>&1 || [ -x "$HOME/.atuin/bin/atuin" ]; then
+  echo "atuin already installed (update it with 'atuin-update')"
+  exit 0
+fi
+
+# The same installer runs on macOS and Linux, so every machine gets atuin the
+# same way and updates it with `atuin-update`. It installs to ~/.atuin/bin; the
+# fish config and ~/.profile put that on PATH when it exists. Sign in afterwards
+# with `atuin login`.
+echo "Installing atuin..."
+curl --proto '=https' --tlsv1.2 -LsSf https://setup.atuin.sh | sh -s -- --non-interactive

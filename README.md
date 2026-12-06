@@ -122,7 +122,7 @@ again from the new location.
 | `files/` | Files that are copied once instead of linked (`gh` rewrites its own config) |
 | `system/` | Root-owned system files (`/etc/pam.d/sudo_local`) |
 | `vscode/` | VS Code settings, keybindings and the extension list |
-| `mise-tasks/` | Setup scripts: `fisher`, `linux-casks`, `linux-system`, `vscode-extensions`, `gpg-key`, `ssh-key` |
+| `mise-tasks/` | Setup scripts: `atuin`, `fisher`, `linux-casks`, `linux-system`, `vscode-extensions`, `gpg-key`, `ssh-key` |
 | `lib/` | Shell helpers the tasks share (Bitwarden login) |
 
 ## Useful commands

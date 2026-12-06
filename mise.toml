@@ -162,7 +162,6 @@ run_at_load = true
 #   mise bootstrap packages upgrade
 
 [bootstrap.packages]
-"brew:atuin" = "latest"                      # shell history search and sync
 "brew:bash-completion" = { os = "macos" }
 "brew:bat" = "latest"
 "brew:bitwarden-cli" = "latest"              # `bw`: the gpg-key and ssh-key tasks read from Bitwarden
@@ -264,7 +263,7 @@ run_at_load = true
 
 [tasks.bootstrap]
 description = "One-off setup that `mise bootstrap` runs after packages and dotfiles"
-depends = ["fisher", "vscode-extensions", "linux-system"]
+depends = ["atuin", "fisher", "vscode-extensions", "linux-system"]
 run = """
 key=$(git config --global user.signingkey || true)
 gpg=$(command -v gpg || echo /opt/homebrew/bin/gpg)
