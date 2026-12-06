@@ -76,6 +76,13 @@ variants = [{ os = "macos", target = "~/.gnupg/gpg-agent.conf" }]
 source = "linux/gpg-agent.conf"
 variants = [{ os = "linux", target = "~/.gnupg/gpg-agent.conf" }]
 
+# mise's own global config: the tool versions used outside any project. mise
+# writes this entry first and reads its configuration again before the rest.
+# macOS only for now: its erlang alias is a plugin with prebuilt macOS builds.
+[dotfiles."~/.config/mise/config.toml"]
+source = "macos/.config/mise/config.toml"
+variants = [{ os = "macos" }]
+
 [dotfiles."~/Library/KeyBindings/DefaultKeyBinding.dict"]
 source = "macos/Library/KeyBindings/DefaultKeyBinding.dict"
 variants = [{ os = "macos" }]
