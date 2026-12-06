@@ -25,3 +25,10 @@ fi
 # update` installs fisher itself plus everything listed there.
 echo "Installing fisher and the plugins in fish_plugins..."
 "$fish" -c 'curl -sL https://raw.githubusercontent.com/jorgebucaran/fisher/main/functions/fisher.fish | source && fisher update'
+
+# Tide keeps its prompt settings in fish universal variables, not in a file, so
+# a new machine would start with the default prompt. This is the command that
+# reproduces the prompt in use (Rainbow, round ends, one line, sparse, many
+# icons, 24-hour time). It runs only with the fresh install above, so a prompt
+# changed later with `tide configure` is not overwritten.
+"$fish" -c "tide configure --auto --style=Rainbow --prompt_colors='True color' --show_time='24-hour format' --rainbow_prompt_separators=Round --powerline_prompt_heads=Round --powerline_prompt_tails=Round --powerline_prompt_style='One line' --prompt_spacing=Sparse --icons='Many icons' --transient=No"
