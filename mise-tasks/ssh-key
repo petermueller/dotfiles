@@ -4,7 +4,7 @@
 set -eu
 
 # Optional. SSH normally goes through Bitwarden Desktop's SSH agent (see
-# SSH_AUTH_SOCK in the fish config). This puts the key pair on disk for the
+# ~/.ssh/pick-agent). This puts the key pair on disk for the
 # cases where that agent is not available.
 #
 # The key pair lives in Bitwarden as two attachments on this item. Nothing

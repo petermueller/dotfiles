@@ -5,15 +5,13 @@ set -gx ERL_AFLAGS "-kernel shell_history enabled"
 set -gx ELIXIR_EDITOR "code"
 set -gx PLUG_EDITOR "vscode://file/__FILE__:__LINE__"
 
-# Paths that differ per OS. SSH keys are served by Bitwarden Desktop's SSH
-# agent: the App Store build on macOS, the Flatpak on Linux.
+# Paths that differ per OS. The SSH agent is not set here: ~/.ssh/pick-agent
+# chooses it on every ssh call.
 switch (uname)
     case Darwin
         set -gx NODE_EXTRA_CA_CERTS "$HOME/Library/Application Support/mkcert/rootCA.pem"
-        set -gx SSH_AUTH_SOCK "$HOME/Library/Containers/com.bitwarden.desktop/Data/.bitwarden-ssh-agent.sock"
     case Linux
         set -gx NODE_EXTRA_CA_CERTS "$HOME/.local/share/mkcert/rootCA.pem"
-        set -gx SSH_AUTH_SOCK "$HOME/.var/app/com.bitwarden.desktop/data/.bitwarden-ssh-agent.sock"
 end
 
 # PATH modifications

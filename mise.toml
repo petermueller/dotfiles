@@ -29,6 +29,8 @@ min_version = "2026.11.0"
 "~/.iex.exs" = "home/.iex.exs"
 "~/.profile" = "home/.profile"
 "~/.psqlrc" = "home/.psqlrc"
+"~/.ssh/config" = "home/.ssh/config"
+"~/.ssh/pick-agent" = "home/.ssh/pick-agent"
 "~/.tmate.conf" = "home/.tmate.conf"
 "~/.tmux.conf" = "home/.tmux.conf"
 "~/.vimrc" = "home/.vimrc"
@@ -50,7 +52,7 @@ min_version = "2026.11.0"
 
 # gpg and ssh refuse (or warn about) directories other users can read.
 "~/.gnupg" = { permissions = "0700", depends = ["~/.gnupg/gpg-agent.conf"] }
-"~/.ssh" = { permissions = "0700" }
+"~/.ssh" = { permissions = "0700", depends = ["~/.ssh/config", "~/.ssh/pick-agent"] }
 
 # Per OS ---------------------------------------------------------------------
 # Linux-only entries that have no macOS counterpart are in mise.linux.toml.
@@ -249,7 +251,7 @@ run_at_load = true
 # Mac App Store, by numeric app id (`mas search <name>` finds it). Needs you
 # to be signed in to the App Store. These are skipped until `mas` is on PATH,
 # so on a brand-new machine they install on the second `mise bootstrap`.
-"mas:1352778147" = { os = "macos" }          # Bitwarden (App Store build: its SSH agent is the one SSH_AUTH_SOCK points at)
+"mas:1352778147" = { os = "macos" }          # Bitwarden (App Store build: ~/.ssh/pick-agent looks for its SSH agent first)
 
 # No longer installable, kept here as a reminder of what the old Brewfile had:
 # "brew-cask:chromedriver" = "latest"          # cask disabled in Homebrew

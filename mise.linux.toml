@@ -39,7 +39,7 @@ ghostty = { copr = "scottames/ghostty" }
 
 # Apps, from Flathub's system-wide remote (Bazzite sets it up).
 "flatpak:app.zen_browser.zen" = "latest"     # Zen Browser
-"flatpak:com.bitwarden.desktop" = "latest"   # its SSH agent is the one SSH_AUTH_SOCK points at
+"flatpak:com.bitwarden.desktop" = "latest"   # ~/.ssh/pick-agent looks for its SSH agent
 "flatpak:com.discordapp.Discord" = "latest"
 "flatpak:com.google.Chrome" = "latest"
 "flatpak:com.slack.Slack" = "latest"

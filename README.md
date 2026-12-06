@@ -84,11 +84,15 @@ What differs from macOS:
 
 ## SSH keys
 
-SSH keys are not copied to disk: `SSH_AUTH_SOCK` points at Bitwarden Desktop's
-SSH agent (the App Store build on macOS, declared as a `mas:` package; the
-Flatpak on Linux), so turn the agent on in Bitwarden's settings.
-`mise run ssh-key` still exists for a machine where that agent is not an
-option.
+SSH keys are not copied to disk. On every ssh call, `~/.ssh/config` runs
+`~/.ssh/pick-agent`, which uses the first SSH agent that answers with a key:
+Bitwarden Desktop's (the App Store build on macOS, declared as a `mas:`
+package; the Flatpak on Linux), then 1Password's. Turn the agent on in the
+app's settings; no new shell is needed. With no such agent running, ssh falls
+back to the system agent (`SSH_AUTH_SOCK`), which is also the only agent
+`ssh-add` talks to. Hosts that should stay out of this repo go in
+`~/.ssh/config.local`. `mise run ssh-key` still exists for a machine where an
+agent is not an option.
 
 The files are symlinks into this checkout, so keep it where it is (the
 `dotfiles` alias expects `~/dev/dotfiles`). If it moves, run `mise dot apply`
