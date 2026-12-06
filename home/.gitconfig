@@ -50,6 +50,13 @@
 [init]
 	defaultBranch = main
 
+# What `git lfs install` writes; needs git-lfs on PATH.
+[filter "lfs"]
+  clean = git-lfs clean -- %f
+  smudge = git-lfs smudge -- %f
+  process = git-lfs filter-process
+  required = true
+
 [pull]
   ff = only
 [push]
