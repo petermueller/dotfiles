@@ -1,0 +1,42 @@
+#!/bin/sh
+#MISE description="Make Claude Code's shell commands load direnv environments (.envrc)"
+set -eu
+
+# Claude Code runs commands in a non-interactive bash or zsh, never fish, so
+# the direnv hook in the fish config does not reach them. Its documented fix is
+# a pair of hooks that write direnv's exports to CLAUDE_ENV_FILE, which Claude
+# Code runs before every command: SessionStart for the directory a session
+# starts in, CwdChanged for each directory it moves to.
+#   https://code.claude.com/docs/en/hooks-guide
+#
+# Claude Code and other tools (atuin) rewrite ~/.claude/settings.json and keep
+# their own hooks in the same lists, so this adds to the lists instead of
+# linking or merging the file. A directory still needs `direnv allow` once.
+
+settings="$HOME/.claude/settings.json"
+command='command -v direnv >/dev/null && direnv export bash > "$CLAUDE_ENV_FILE" || true'
+
+if ! command -v jq >/dev/null 2>&1; then
+  echo "jq is not installed. Run: mise bootstrap packages apply" >&2
+  exit 1
+fi
+if [ ! -f "$settings" ]; then
+  echo "No $settings yet, so there is nothing to add the hooks to. Start claude once, then run: mise run claude-direnv"
+  exit 0
+fi
+
+new=$(mktemp)
+trap 'rm -f "$new"' EXIT
+jq --arg command "$command" '
+  def with_direnv:
+    if any(.[]?.hooks[]?; (.command // "") | contains("direnv export")) then .
+    else . + [{hooks: [{type: "command", command: $command}]}] end;
+  .hooks.SessionStart = ((.hooks.SessionStart // []) | with_direnv)
+  | .hooks.CwdChanged = ((.hooks.CwdChanged // []) | with_direnv)
+' "$settings" > "$new"
+
+if cmp -s "$new" "$settings"; then
+  exit 0
+fi
+cat "$new" > "$settings"
+echo "Added the direnv hooks to $settings. They apply to new Claude Code sessions."

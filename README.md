@@ -125,7 +125,7 @@ again from the new location.
 | `system/` | Root-owned system files (`/etc/pam.d/sudo_local`) |
 | `vscode/` | VS Code settings, keybindings and the extension list |
 | `zen/` | Zen Browser's keyboard shortcuts, which the `zen-shortcuts` task copies into the Zen profile |
-| `mise-tasks/` | Setup scripts: `atuin`, `fisher`, `linux-casks`, `linux-system`, `vscode-extensions`, `gpg-key`, `ssh-key`, `zen-shortcuts` |
+| `mise-tasks/` | Setup scripts: `atuin`, `claude-direnv`, `fisher`, `linux-casks`, `linux-system`, `vscode-extensions`, `gpg-key`, `ssh-key`, `zen-shortcuts` |
 | `lib/` | Shell helpers the tasks share (Bitwarden login) |
 
 ## Useful commands

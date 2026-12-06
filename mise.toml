@@ -263,7 +263,7 @@ run_at_load = true
 
 [tasks.bootstrap]
 description = "One-off setup that `mise bootstrap` runs after packages and dotfiles"
-depends = ["atuin", "fisher", "vscode-extensions", "linux-system"]
+depends = ["atuin", "claude-direnv", "fisher", "vscode-extensions", "linux-system"]
 run = """
 key=$(git config --global user.signingkey || true)
 gpg=$(command -v gpg || echo /opt/homebrew/bin/gpg)
