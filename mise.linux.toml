@@ -15,6 +15,12 @@
 #   dbus-send --session --type=signal /Layouts org.kde.keyboard.reloadConfig
 "~/.config/kxkbrc/keyboard" = { source = "linux/kxkbrc", merge = true, format = "ini" }
 
+# ── GPG ──────────────────────────────────────────────────────────────────────
+
+# Lets pinentry-qt offer to save a GPG passphrase in KWallet. systemd reads
+# environment.d at login, and Plasma passes it on to everything in the session.
+"~/.config/environment.d/50-pinentry.conf" = "linux/environment.d/50-pinentry.conf"
+
 # ── Packages ─────────────────────────────────────────────────────────────────
 # The command-line tools are the `brew:` entries in mise.toml, which mise
 # installs into /home/linuxbrew/.linuxbrew. What the Bazzite image already
