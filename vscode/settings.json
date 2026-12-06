@@ -30,6 +30,7 @@
   },
   "markdown.extension.toc.githubCompatibility": true,
   "terminal.external.osxExec": "Ghostty.app",
+  "terminal.external.linuxExec": "ghostty",
   "terminal.integrated.enableBold": true,
   "terminal.integrated.rightClickCopyPaste": true,
   "terminal.integrated.fontFamily": "SauceCodeProNerdFontCompleteM-Regular",
@@ -43,6 +44,16 @@
     }
   },
   "terminal.integrated.defaultProfile.osx": "fish (login)",
+  "terminal.integrated.profiles.linux": {
+    "bash": {
+      "path": "bash",
+      "icon": "terminal-bash"
+    },
+    "fish": {
+      "path": "fish"
+    }
+  },
+  "terminal.integrated.defaultProfile.linux": "fish",
   "editor.largeFileOptimizations": false,
   "files.associations": {
     "Jenkinsfile_build": "jenkinsfile",

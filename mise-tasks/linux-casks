@@ -1,0 +1,32 @@
+#!/bin/sh
+#MISE description="Linux: install the app casks mise cannot install itself (VS Code), with brew"
+set -eu
+
+# mise's brew-cask manager installs only font casks on Linux. App casks for
+# Linux come from the Universal Blue tap and need the real `brew`, which
+# Bazzite ships. One "tap/cask" per line.
+casks="
+ublue-os/tap/visual-studio-code-linux
+"
+
+if [ "$(uname)" != Linux ]; then
+  exit 0
+fi
+
+brew=$(command -v brew || true)
+if [ -z "$brew" ]; then
+  brew=/home/linuxbrew/.linuxbrew/bin/brew
+fi
+if [ ! -x "$brew" ]; then
+  echo "brew is not installed, so these casks are skipped:$casks" >&2
+  exit 0
+fi
+
+installed=$("$brew" list --cask -1 2>/dev/null || true)
+for cask in $casks; do
+  if printf '%s\n' "$installed" | grep -qxF "${cask##*/}"; then
+    continue
+  fi
+  "$brew" tap "${cask%/*}"
+  "$brew" install --cask "$cask"
+done

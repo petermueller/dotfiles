@@ -1,14 +1,20 @@
 #!/bin/sh
 #MISE description="Install the VS Code extensions listed in vscode/extensions.txt"
+#MISE depends=["linux-casks"]
 set -eu
 
 list="${MISE_PROJECT_ROOT:-$(cd "$(dirname "$0")/.." && pwd)}/vscode/extensions.txt"
 
 code=$(command -v code || true)
 if [ -z "$code" ]; then
-  code="/Applications/Visual Studio Code.app/Contents/Resources/app/bin/code"
+  for candidate in "/Applications/Visual Studio Code.app/Contents/Resources/app/bin/code" /home/linuxbrew/.linuxbrew/bin/code; do
+    if [ -x "$candidate" ]; then
+      code=$candidate
+      break
+    fi
+  done
 fi
-if [ ! -x "$code" ]; then
+if [ -z "$code" ]; then
   echo "VS Code is not installed. Run: mise bootstrap packages apply" >&2
   exit 1
 fi

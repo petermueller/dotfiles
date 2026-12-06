@@ -1,0 +1,66 @@
+#!/bin/sh
+#MISE description="Linux: make fish the login shell and turn on Docker (uses sudo)"
+#MISE raw=true
+set -eu
+
+# What mise cannot do itself on Fedora Atomic. Every step checks first, so
+# this is safe to repeat, and it only calls sudo when something has to change.
+
+if [ "$(uname)" != Linux ]; then
+  exit 0
+fi
+
+user=$(id -un)
+todo=""
+
+# Login shell. mise's [bootstrap.user] needs `chsh`, which Fedora Atomic does
+# not ship; usermod does the same job.
+fish=/usr/bin/fish
+if [ -x "$fish" ] && [ "$(getent passwd "$user" | cut -d: -f7)" != "$fish" ]; then
+  todo="$todo shell"
+fi
+
+# Docker is layered onto the image (mise.linux.toml), so it only exists after
+# the reboot that follows the first `mise bootstrap`.
+if command -v dockerd >/dev/null 2>&1; then
+  # usermod only sees groups in /etc/group, and the image keeps `docker` in
+  # /usr/lib/group.
+  if ! id -nG "$user" | tr ' ' '\n' | grep -qx docker; then
+    todo="$todo group"
+  fi
+  if ! systemctl is-enabled --quiet docker.socket 2>/dev/null; then
+    todo="$todo socket"
+  fi
+else
+  echo "Docker is not installed yet. If mise bootstrap just layered it: reboot, then run mise bootstrap again."
+fi
+
+if [ -z "$todo" ]; then
+  exit 0
+fi
+if [ ! -t 0 ]; then
+  echo "Needs sudo for:$todo. Run in a terminal: mise run linux-system" >&2
+  exit 0
+fi
+
+for step in $todo; do
+  case "$step" in
+    shell)
+      echo "Setting the login shell of $user to $fish"
+      sudo usermod -s "$fish" "$user"
+      echo "Log out and back in for the new login shell."
+      ;;
+    group)
+      if ! grep -q '^docker:' /etc/group; then
+        getent group docker | sudo tee -a /etc/group >/dev/null
+      fi
+      echo "Adding $user to the docker group"
+      sudo usermod -aG docker "$user"
+      echo "Log out and back in to use docker without sudo."
+      ;;
+    socket)
+      echo "Enabling docker.socket"
+      sudo systemctl enable --now docker.socket
+      ;;
+  esac
+done

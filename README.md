@@ -1,12 +1,14 @@
 # Dotfiles
 
-macOS dotfiles and machine setup, managed by [mise](https://mise.jdx.dev):
+Dotfiles and machine setup for macOS and Linux (Bazzite, a Fedora Atomic
+desktop with KDE Plasma), managed by [mise](https://mise.jdx.dev):
 [`[dotfiles]`](https://mise.jdx.dev/dotfiles.html) links the config files into
 place and [`mise bootstrap`](https://mise.jdx.dev/bootstrap.html) installs the
 packages and runs the one-off setup. Everything is declared in
-[`mise.toml`](mise.toml).
+[`mise.toml`](mise.toml), which both systems share, and
+[`mise.linux.toml`](mise.linux.toml), which holds the Linux-only parts.
 
-## New machine
+## New Mac
 
 ```bash
 # git comes with the Xcode Command Line Tools
@@ -37,10 +39,56 @@ atuin login                # shell history sync
 mise run gpg-key           # imports the GPG signing key from Bitwarden (prompts for login)
 ```
 
+## New Linux machine
+
+Bazzite already ships git, fish, Flatpak with Flathub, and Homebrew.
+
+```bash
+# mise installs to ~/.local/bin
+curl -fsSL https://mise.run | sh
+export PATH="$HOME/.local/bin:$PATH"
+
+git clone https://github.com/petermueller/dotfiles.git ~/dev/dotfiles
+cd ~/dev/dotfiles
+mise trust
+
+mise bootstrap --dry-run   # preview
+mise bootstrap             # asks for your password: layers Ghostty and Docker with rpm-ostree, sets the login shell to fish
+```
+
+Reboot, so the layered packages and the login shell take effect, then finish
+by hand:
+
+```bash
+cd ~/dev/dotfiles
+mise bootstrap             # second run: adds you to the docker group and enables docker.socket (log out and in after)
+gh auth login              # GitHub CLI, also git's credential helper
+atuin login                # shell history sync
+mise run gpg-key           # imports the GPG signing key from Bitwarden (prompts for login)
+```
+
+What differs from macOS:
+
+- **Login shell**: fish, as on macOS. Fedora Atomic has no `chsh`, so mise
+  skips its own step and the `linux-system` task runs `usermod` instead.
+- **Apps** are Flatpaks, declared in `mise.linux.toml`. Ghostty has no
+  Flatpak and is layered onto the image. VS Code is a Homebrew cask that the
+  `linux-casks` task installs with `brew`.
+- **Command-line tools** are the same Homebrew formulae, in
+  `/home/linuxbrew/.linuxbrew`. Tools the image ships are not installed again.
+- **Caps Lock as Control** is an xkb option in Plasma's `kxkbrc`.
+- **Containers**: Docker Engine, layered onto the image, instead of Docker
+  Desktop. It runs natively, so there is no VM. The `linux-system` task adds
+  you to the `docker` group and enables `docker.socket`.
+- No Touch ID for sudo, and no `DefaultKeyBinding.dict`.
+
+## SSH keys
+
 SSH keys are not copied to disk: `SSH_AUTH_SOCK` points at Bitwarden Desktop's
-SSH agent (the App Store build, declared as a `mas:` package), so turn the
-agent on in Bitwarden's settings. `mise run ssh-key` still exists for a machine
-where that agent is not an option.
+SSH agent (the App Store build on macOS, declared as a `mas:` package; the
+Flatpak on Linux), so turn the agent on in Bitwarden's settings.
+`mise run ssh-key` still exists for a machine where that agent is not an
+option.
 
 The files are symlinks into this checkout, so keep it where it is (the
 `dotfiles` alias expects `~/dev/dotfiles`). If it moves, run `mise dot apply`
@@ -50,24 +98,27 @@ again from the new location.
 
 - **Fish shell** with Tide prompt and curated plugins (via fisher)
 - **Packages**: Homebrew formulae, casks and fonts, installed by mise itself.
-  Homebrew does not need to be installed
+  Homebrew does not need to be installed. On Linux, Flatpak apps as well
 - **Development tools** (Git, GitHub CLI, Docker, VS Code, Elixir)
 - **Modern CLI tools** (bat, eza, ripgrep, fzf, atuin)
 - **Terminal configs** (Alacritty, Ghostty, tmux)
 - **macOS enhancements** (Touch ID for sudo, key bindings, Caps Lock as
   Control)
+- **Linux**: Caps Lock as Control in KDE Plasma
 
 ## Layout
 
 | Path | What |
 | --- | --- |
-| `mise.toml` | Every dotfile entry, package, LaunchAgent and task |
+| `mise.toml` | Every dotfile entry, package, LaunchAgent and task that macOS and Linux share, and the macOS-only ones |
+| `mise.linux.toml` | Linux only: Flatpaks, the layered package, keyboard options. Loaded on Linux because `.miserc.toml` sets `auto_env` |
 | `home/` | Mirrors `$HOME`; linked into place |
 | `macos/` | Files that are only linked on macOS |
+| `linux/` | Files that are only linked on Linux |
 | `files/` | Files that are copied once instead of linked (`gh` rewrites its own config) |
 | `system/` | Root-owned system files (`/etc/pam.d/sudo_local`) |
 | `vscode/` | VS Code settings, keybindings and the extension list |
-| `mise-tasks/` | Setup scripts: `fisher`, `vscode-extensions`, `gpg-key`, `ssh-key` |
+| `mise-tasks/` | Setup scripts: `fisher`, `linux-casks`, `linux-system`, `vscode-extensions`, `gpg-key`, `ssh-key` |
 | `lib/` | Shell helpers the tasks share (Bitwarden login) |
 
 ## Useful commands
@@ -103,11 +154,22 @@ mise tasks                        # list the setup tasks
 - **Add a package**: add `"brew:<formula>" = "latest"` or
   `"brew-cask:<cask>" = "latest"` to `[bootstrap.packages]`, then
   `mise bootstrap packages apply`. Deleting a line never uninstalls anything.
+  A formula with no `os` installs on macOS and Linux; add `{ os = "macos" }`
+  to keep it off Linux. Casks other than fonts are always macOS-only.
+- **Add a Linux app**: add `"flatpak:<app id>" = "latest"` to
+  `[bootstrap.packages]` in `mise.linux.toml`; `flatpak search <name>` prints
+  the id.
+- **Add a file that differs per OS**: put one copy in `macos/` and one in
+  `linux/`, and add an entry for each with a single `variants` item, like
+  `gitconfig.platform` in `mise.toml`.
 - **Add an App Store app**: add `"mas:<numeric id>" = "latest"`; `mas search
   <name>` prints the id.
 - **Add a VS Code extension**: add its id to `vscode/extensions.txt`, then
   `mise run vscode-extensions`.
-- **Remap a key**: add a source/destination pair to the `UserKeyMapping` array
+- **Remap a key on Linux**: change `Options` in `linux/kxkbrc` (names are in
+  `/usr/share/X11/xkb/rules/evdev.lst`), then `mise dot apply` and log in
+  again.
+- **Remap a key on macOS**: add a source/destination pair to the `UserKeyMapping` array
   of the `key-remapping` agent in `mise.toml`, then
   `mise bootstrap macos launchd-agents apply`. macOS has no config file for
   this: the agent runs `hidutil` at every login, because the mapping does not

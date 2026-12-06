@@ -5,6 +5,9 @@
 #   mise dot apply             # dotfiles only
 #   mise dot status            # what is (not) in place
 #
+# This file is shared by macOS and Linux. mise.linux.toml adds the Linux-only
+# parts; mise loads it on Linux because .miserc.toml turns on `auto_env`.
+#
 # Docs: https://mise.jdx.dev/dotfiles.html and https://mise.jdx.dev/bootstrap.html
 #
 # This repo is public and is deployed straight from this checkout. On purpose it
@@ -23,7 +26,6 @@ min_version = "2026.11.0"
 # Single files
 "~/.curlrc" = "home/.curlrc"
 "~/.gitconfig" = "home/.gitconfig"
-"~/.gnupg/gpg-agent.conf" = "home/.gnupg/gpg-agent.conf"
 "~/.iex.exs" = "home/.iex.exs"
 "~/.profile" = "home/.profile"
 "~/.psqlrc" = "home/.psqlrc"
@@ -50,11 +52,29 @@ min_version = "2026.11.0"
 "~/.gnupg" = { permissions = "0700", depends = ["~/.gnupg/gpg-agent.conf"] }
 "~/.ssh" = { permissions = "0700" }
 
-# macOS only -----------------------------------------------------------------
+# Per OS ---------------------------------------------------------------------
+# Linux-only entries that have no macOS counterpart are in mise.linux.toml.
 
-[dotfiles."~/.gitconfig.platform"]
+# A variant can pick the target but not the source, so a file whose content
+# differs per OS is one entry per OS, each with a single variant.
+
+# Included by ~/.gitconfig: the credential helper and the pager.
+[dotfiles."macos/gitconfig.platform"]
 source = "macos/gitconfig.platform"
-variants = [{ os = "macos" }]
+variants = [{ os = "macos", target = "~/.gitconfig.platform" }]
+
+[dotfiles."linux/gitconfig.platform"]
+source = "linux/gitconfig.platform"
+variants = [{ os = "linux", target = "~/.gitconfig.platform" }]
+
+# gpg-agent needs the absolute path of a pinentry program.
+[dotfiles."macos/gpg-agent.conf"]
+source = "macos/gpg-agent.conf"
+variants = [{ os = "macos", target = "~/.gnupg/gpg-agent.conf" }]
+
+[dotfiles."linux/gpg-agent.conf"]
+source = "linux/gpg-agent.conf"
+variants = [{ os = "linux", target = "~/.gnupg/gpg-agent.conf" }]
 
 [dotfiles."~/Library/KeyBindings/DefaultKeyBinding.dict"]
 source = "macos/Library/KeyBindings/DefaultKeyBinding.dict"
@@ -90,6 +110,8 @@ os = "macos"
 
 # Everything here is configured for fish. mise adds it to /etc/shells and runs
 # `chsh` (which asks for your password) when the login shell is something else.
+# Fedora Atomic has no `chsh`, so mise skips this there and the `linux-system`
+# task sets the login shell with `usermod` instead.
 [bootstrap.user]
 login_shell = "fish"
 
@@ -117,8 +139,14 @@ args = [
 run_at_load = true
 
 # ── Packages ─────────────────────────────────────────────────────────────────
-# mise installs Homebrew bottles and casks itself into /opt/homebrew; Homebrew
-# does not need to be installed (and can manage these too if it is).
+# mise installs Homebrew bottles and casks itself, into /opt/homebrew on macOS
+# and /home/linuxbrew/.linuxbrew on Linux; Homebrew does not need to be
+# installed (and can manage these too if it is).
+#
+# An entry with no `os` installs on both. `{ os = "macos" }` marks what Linux
+# does not need: tools the distribution ships, macOS helpers, and every app
+# cask (mise installs only font casks on Linux). The Linux apps are Flatpaks,
+# declared in mise.linux.toml.
 #
 #   mise bootstrap packages status
 #   mise bootstrap packages apply
@@ -126,77 +154,78 @@ run_at_load = true
 
 [bootstrap.packages]
 "brew:atuin" = "latest"                      # shell history search and sync
-"brew:bash-completion" = "latest"
+"brew:bash-completion" = { os = "macos" }
 "brew:bat" = "latest"
 "brew:bitwarden-cli" = "latest"              # `bw`: the gpg-key and ssh-key tasks read from Bitwarden
 "brew:diffr" = "latest"                      # better diffing tool, used in git config
 "brew:difftastic" = "latest"                 # `difft`, git's diff.external
 "brew:eza" = "latest"                        # better alternative to ls
-"brew:fish" = "latest"                       # the friendly interactive shell
-"brew:fzf" = "latest"                        # fuzzy-finder
+"brew:fish" = { os = "macos" }               # the friendly interactive shell
+"brew:fzf" = { os = "macos" }                # fuzzy-finder
 "brew:gh" = "latest"                         # GitHub's CLI tool
-"brew:git" = "latest"
-"brew:gnupg" = "latest"
+"brew:git" = { os = "macos" }
+"brew:gnupg" = { os = "macos" }
 "brew:gping" = "latest"                      # graphical ping
-"brew:jq" = "latest"                         # the gpg-key task parses Bitwarden's JSON with it
+"brew:jq" = { os = "macos" }                 # the gpg-key task parses Bitwarden's JSON with it
 "brew:jql" = "latest"                        # JSON tool, inspired by `jq`
-"brew:lima" = "latest"                       # macOS containerd/nerdctl (alternative to Docker Desktop, somewhat)
-"brew:mas" = "latest"                        # Mac App Store CLI, needed for the mas: entries below
+"brew:lima" = { os = "macos" }               # macOS containerd/nerdctl (alternative to Docker Desktop, somewhat)
+"brew:mas" = { os = "macos" }                # Mac App Store CLI, needed for the mas: entries below
 "brew:mmv" = "latest"                        # multi-move
 "brew:nebula" = "latest"                     # overlay network tool built on the Noise Protocol. Similar to TailScale
-"brew:pinentry-mac" = "latest"               # gpg-agent's pinentry-program
+"brew:pinentry-mac" = { os = "macos" }       # gpg-agent's pinentry-program
 "brew:postgresql@18" = "latest"
 "brew:procs" = "latest"                      # modern replacement for ps, not backwards compatible
-"brew:reattach-to-user-namespace" = "latest"
+"brew:reattach-to-user-namespace" = { os = "macos" }
 "brew:ripgrep" = "latest"                    # `rg`
 "brew:scrcpy" = "latest"                     # display and control your Android device
 "brew:sslscan" = "latest"                    # check SSL/TLS services for supported cipher suites
 "brew:tesseract" = "latest"                  # Optical Character Recognition (OCR) CLI
 "brew:tlrc" = "latest"                       # community maintained TL;DR for CLI tools (Rust client)
-"brew:tmux" = "latest"
-"brew:unixodbc" = "latest"
+"brew:tmux" = { os = "macos" }
+"brew:unixodbc" = { os = "macos" }
 "brew:wrk" = "latest"                        # multi-threaded HTTP benchmarking tool
 "brew:xh" = "latest"                         # curl/wget alternative
-"brew:xz" = "latest"                         # compress/decompress .xz format
+"brew:xz" = { os = "macos" }                 # compress/decompress .xz format
 
 # these used to come from third-party taps and are in homebrew-core now
 "brew:dstp" = "latest"                       # common networking tests
 "brew:flyctl" = "latest"                     # Fly.io's CLI
 
 # build dependencies for compiling language runtimes (erlang, ruby, …)
-"brew:autoconf" = "latest"
-"brew:automake" = "latest"
-"brew:coreutils" = "latest"
-"brew:libtool" = "latest"
-"brew:libxslt" = "latest"
-"brew:libyaml" = "latest"
-"brew:openssl@3" = "latest"
-"brew:readline" = "latest"
+# macOS only: nothing is compiled on the Linux machine yet
+"brew:autoconf" = { os = "macos" }
+"brew:automake" = { os = "macos" }
+"brew:coreutils" = { os = "macos" }
+"brew:libtool" = { os = "macos" }
+"brew:libxslt" = { os = "macos" }
+"brew:libyaml" = { os = "macos" }
+"brew:openssl@3" = { os = "macos" }
+"brew:readline" = { os = "macos" }
 
 # apps
-"brew-cask:android-platform-tools" = "latest"
-"brew-cask:dash" = "latest"
-"brew-cask:discord" = "latest"
-"brew-cask:docker-desktop" = "latest"
-"brew-cask:dropbox" = "latest"
-"brew-cask:fantastical" = "latest"
-"brew-cask:firefox" = "latest"
-"brew-cask:gcloud-cli" = "latest"
-"brew-cask:ghostty" = "latest"
-"brew-cask:gimp" = "latest"
-"brew-cask:google-chrome" = "latest"
-"brew-cask:google-drive" = "latest"
-"brew-cask:mailspring" = "latest"
-"brew-cask:postman" = "latest"
-"brew-cask:raycast" = "latest"
-"brew-cask:rectangle-pro" = "latest"
-"brew-cask:responsively" = "latest"
-"brew-cask:slack" = "latest"
-"brew-cask:spotify" = "latest"
-"brew-cask:sqlectron" = "latest"
-"brew-cask:telegram" = "latest"
-"brew-cask:visual-studio-code" = "latest"
-"brew-cask:zen" = "latest"                     # Zen Browser
+"brew-cask:android-platform-tools" = { os = "macos" }
+"brew-cask:dash" = { os = "macos" }
+"brew-cask:discord" = { os = "macos" }
+"brew-cask:docker-desktop" = { os = "macos" }
+"brew-cask:dropbox" = { os = "macos" }
+"brew-cask:fantastical" = { os = "macos" }
+"brew-cask:firefox" = { os = "macos" }
+"brew-cask:gcloud-cli" = { os = "macos" }
+"brew-cask:ghostty" = { os = "macos" }
+"brew-cask:gimp" = { os = "macos" }
+"brew-cask:google-chrome" = { os = "macos" }
+"brew-cask:google-drive" = { os = "macos" }
+"brew-cask:mailspring" = { os = "macos" }
+"brew-cask:postman" = { os = "macos" }
+"brew-cask:raycast" = { os = "macos" }
+"brew-cask:rectangle-pro" = { os = "macos" }
+"brew-cask:responsively" = { os = "macos" }
+"brew-cask:slack" = { os = "macos" }
+"brew-cask:spotify" = { os = "macos" }
+"brew-cask:sqlectron" = { os = "macos" }
+"brew-cask:telegram" = { os = "macos" }
+"brew-cask:visual-studio-code" = { os = "macos" }
+"brew-cask:zen" = { os = "macos" }             # Zen Browser
 
 # fonts
 "brew-cask:font-fira-code-nerd-font" = "latest"
@@ -205,7 +234,7 @@ run_at_load = true
 # Mac App Store, by numeric app id (`mas search <name>` finds it). Needs you
 # to be signed in to the App Store. These are skipped until `mas` is on PATH,
 # so on a brand-new machine they install on the second `mise bootstrap`.
-"mas:1352778147" = "latest"                  # Bitwarden (App Store build: its SSH agent is the one SSH_AUTH_SOCK points at)
+"mas:1352778147" = { os = "macos" }          # Bitwarden (App Store build: its SSH agent is the one SSH_AUTH_SOCK points at)
 
 # No longer installable, kept here as a reminder of what the old Brewfile had:
 # "brew-cask:chromedriver" = "latest"          # cask disabled in Homebrew
@@ -218,7 +247,7 @@ run_at_load = true
 
 [tasks.bootstrap]
 description = "One-off setup that `mise bootstrap` runs after packages and dotfiles"
-depends = ["fisher", "vscode-extensions"]
+depends = ["fisher", "vscode-extensions", "linux-system"]
 run = """
 key=$(git config --global user.signingkey || true)
 gpg=$(command -v gpg || echo /opt/homebrew/bin/gpg)

@@ -1,3 +1,7 @@
-function pinentry --wraps=pinentry-mac --description 'alias pinentry=pinentry-mac'
-    pinentry-mac $argv
+function pinentry --description 'the pinentry program gpg-agent uses on this OS'
+    if command -q pinentry-mac
+        pinentry-mac $argv
+    else
+        command pinentry $argv
+    end
 end

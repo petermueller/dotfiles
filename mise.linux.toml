@@ -1,0 +1,49 @@
+# Linux-only parts of the setup. `auto_env` in .miserc.toml makes mise load
+# this file next to mise.toml on Linux, and never on macOS.
+#
+# Written for Bazzite (Fedora Atomic, KDE Plasma): apps are Flatpaks, and
+# only Ghostty and Docker are layered onto the base image.
+
+[dotfiles]
+# ── Keyboard ─────────────────────────────────────────────────────────────────
+
+# Caps Lock is Control, and Alt and Meta are both on Alt. Plasma keeps the xkb
+# options in kxkbrc along with other keyboard settings and rewrites the file,
+# so mise sets only these keys and leaves the rest of it alone. Plasma reads
+# the file at login; to apply a change right away:
+#
+#   dbus-send --session --type=signal /Layouts org.kde.keyboard.reloadConfig
+"~/.config/kxkbrc/keyboard" = { source = "linux/kxkbrc", merge = true, format = "ini" }
+
+# ── Packages ─────────────────────────────────────────────────────────────────
+# The command-line tools are the `brew:` entries in mise.toml, which mise
+# installs into /home/linuxbrew/.linuxbrew. What the Bazzite image already
+# ships (fish, git, gnupg, tmux, fzf, jq) is not declared at all.
+
+# Ghostty has no Flatpak and Docker Engine has to run on the host, so they are
+# layered onto the image with rpm-ostree. mise only layers when asked to, and
+# a new layer needs a reboot. After that reboot the `linux-system` task adds
+# you to the docker group and enables docker.socket.
+[settings]
+system_packages.ostree = "layer"
+
+[bootstrap.dnf.repos]
+ghostty = { copr = "scottames/ghostty" }
+
+[bootstrap.packages]
+"dnf:ghostty" = "latest"
+"dnf:moby-engine" = "latest"                 # Docker Engine, Fedora's build
+"dnf:docker-cli" = "latest"
+"dnf:docker-buildx" = "latest"
+"dnf:docker-compose" = "latest"
+
+# Apps, from Flathub's system-wide remote (Bazzite sets it up).
+"flatpak:app.zen_browser.zen" = "latest"     # Zen Browser
+"flatpak:com.bitwarden.desktop" = "latest"   # its SSH agent is the one SSH_AUTH_SOCK points at
+"flatpak:com.discordapp.Discord" = "latest"
+"flatpak:com.google.Chrome" = "latest"
+"flatpak:com.slack.Slack" = "latest"
+"flatpak:org.mozilla.firefox" = "latest"
+
+# VS Code is a Homebrew cask from the Universal Blue tap. mise installs only
+# font casks on Linux, so the `linux-casks` task installs it with `brew`.
