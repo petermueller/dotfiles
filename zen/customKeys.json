@@ -1,0 +1,53 @@
+{
+  "addBookmarkAsKb": {},
+  "key_openAddons": {
+    "key": "A",
+    "modifiers": "accel,shift"
+  },
+  "key_savePage": {},
+  "key_screenshot": {},
+  "manBookmarkKb": {},
+  "zen-compact-mode-show-sidebar": {
+    "key": "S",
+    "modifiers": "accel"
+  },
+  "zen-compact-mode-toggle": {
+    "key": "S",
+    "modifiers": "accel,shift"
+  },
+  "zen-copy-url": {},
+  "zen-copy-url-markdown": {},
+  "zen-split-view-grid": {
+    "key": "D",
+    "modifiers": "accel,alt"
+  },
+  "zen-split-view-horizontal": {
+    "key": "D",
+    "modifiers": "accel,shift"
+  },
+  "zen-split-view-unsplit": {
+    "key": "D",
+    "modifiers": "control"
+  },
+  "zen-split-view-vertical": {
+    "key": "D",
+    "modifiers": "accel"
+  },
+  "zen-toggle-sidebar": {
+    "key": "B",
+    "modifiers": "alt"
+  },
+  "zen-workspace-backward": {
+    "key": "[",
+    "modifiers": "control"
+  },
+  "zen-workspace-forward": {
+    "key": "]",
+    "modifiers": "control"
+  },
+  "zen-workspace-switch-10": {},
+  "zen-workspace-switch-6": {},
+  "zen-workspace-switch-7": {},
+  "zen-workspace-switch-8": {},
+  "zen-workspace-switch-9": {}
+}

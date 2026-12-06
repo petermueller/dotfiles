@@ -1,0 +1,141 @@
+#!/bin/sh
+#MISE description="Copy the Zen keyboard shortcuts from this repo into the Zen profile (`save`: from the profile into this repo)"
+set -eu
+
+# Zen keeps customized shortcuts in customKeys.json in its profile folder.
+#
+#   mise run zen-shortcuts        # repo -> profile. Quit Zen first.
+#   mise run zen-shortcuts save   # profile -> repo, after changing a shortcut in Zen
+#
+# This is a task and not a [dotfiles] link, for two reasons. The profile folder
+# has a random name on every machine. And Zen saves by renaming a temp file
+# over customKeys.json, which would replace a link with a plain file.
+#
+# Zen reads the file only when it starts, and writes it again whenever a
+# shortcut changes. So copying into the profile needs Zen to be closed. Saving
+# from the profile works while Zen runs.
+#
+# Sync with a Mozilla account does not carry this file.
+
+name=customKeys.json
+root="${MISE_PROJECT_ROOT:-$(cd "$(dirname "$0")/.." && pwd)}"
+repo_file="$root/zen/$name"
+
+case "${1:-}" in
+  "") mode=apply ;;
+  save) mode=save ;;
+  *)
+    echo "usage: mise run zen-shortcuts [save]" >&2
+    exit 2
+    ;;
+esac
+
+# The default profile of each Zen install, one folder per line. installs.ini
+# names it; profiles.ini can still list older profiles as well.
+find_profiles() {
+  for zen in \
+    "$HOME/Library/Application Support/zen" \
+    "$HOME/.var/app/app.zen_browser.zen/.zen" \
+    "$HOME/.zen"; do
+    # macOS, then the Linux Flatpak, then a Linux package or tarball
+    [ -f "$zen/installs.ini" ] || continue
+    sed -n 's/^Default=//p' "$zen/installs.ini" | while IFS= read -r path; do
+      case "$path" in
+        /*) dir=$path ;;
+        *) dir="$zen/$path" ;;
+      esac
+      if [ -d "$dir" ]; then
+        printf '%s\n' "$dir"
+      fi
+    done
+  done
+}
+
+# Zen writes the file on one line. The repo copy is sorted and indented, so
+# that a change shows up in `git diff`. With a working jq, compare the JSON and
+# not the bytes. (Running jq once also catches a jq that is on PATH but fails.)
+if jq -n 1 >/dev/null 2>&1; then
+  have_jq=1
+else
+  have_jq=""
+fi
+
+same() {
+  if [ -n "$have_jq" ]; then
+    a=$(jq -S . "$1" 2>/dev/null) || return 1
+    b=$(jq -S . "$2" 2>/dev/null) || return 1
+    [ "$a" = "$b" ]
+  else
+    cmp -s "$1" "$2"
+  fi
+}
+
+zen_running() {
+  case "$(uname)" in
+    Darwin) pgrep -f 'Zen.app/Contents/MacOS/zen' >/dev/null 2>&1 ;;
+    *) pgrep -x zen >/dev/null 2>&1 || pgrep -x zen-bin >/dev/null 2>&1 ;;
+  esac
+}
+
+if [ -n "${ZEN_PROFILE:-}" ]; then
+  profiles=$ZEN_PROFILE
+else
+  profiles=$(find_profiles | sort -u)
+fi
+if [ -z "$profiles" ]; then
+  echo "No Zen profile found. Start Zen once, quit it, then run this again." >&2
+  echo "Or name the profile folder: ZEN_PROFILE=/path/to/profile mise run zen-shortcuts" >&2
+  exit 1
+fi
+if [ "$(printf '%s\n' "$profiles" | grep -c .)" -gt 1 ]; then
+  echo "More than one Zen install has a default profile:" >&2
+  printf '%s\n' "$profiles" | sed 's/^/  /' >&2
+  echo "Name one: ZEN_PROFILE=/path/to/profile mise run zen-shortcuts" >&2
+  exit 1
+fi
+profile=$profiles
+if [ ! -d "$profile" ]; then
+  echo "Not a folder: $profile" >&2
+  exit 1
+fi
+target="$profile/$name"
+
+if [ "$mode" = save ]; then
+  if [ ! -f "$target" ]; then
+    echo "No $name in $profile: no shortcut has been changed in this profile." >&2
+    exit 1
+  fi
+  if [ -f "$repo_file" ] && same "$target" "$repo_file"; then
+    echo "zen/$name already matches the profile"
+    exit 0
+  fi
+  mkdir -p "$(dirname "$repo_file")"
+  if [ -n "$have_jq" ] && jq -S . "$target" >"$repo_file.tmp"; then
+    mv "$repo_file.tmp" "$repo_file"
+  else
+    rm -f "$repo_file.tmp"
+    cp "$target" "$repo_file"
+  fi
+  echo "Saved the shortcuts from $profile to zen/$name. Check 'git diff', then commit."
+  exit 0
+fi
+
+if [ ! -f "$repo_file" ]; then
+  echo "zen/$name is missing from this repo" >&2
+  exit 1
+fi
+if [ -f "$target" ] && same "$repo_file" "$target"; then
+  echo "Zen shortcuts are already in place ($profile)"
+  exit 0
+fi
+if zen_running; then
+  echo "Zen is running. It reads its shortcuts only at startup and would overwrite this copy." >&2
+  echo "Quit Zen, then run: mise run zen-shortcuts" >&2
+  exit 1
+fi
+if [ -f "$target" ]; then
+  cp "$target" "$target.before-dotfiles"
+  echo "Kept this profile's previous shortcuts as $name.before-dotfiles"
+fi
+cp "$repo_file" "$target"
+echo "Zen shortcuts copied to $profile. Start Zen to use them."

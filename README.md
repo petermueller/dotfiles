@@ -37,6 +37,7 @@ mise bootstrap             # second run: App Store apps are skipped until `mas` 
 gh auth login              # GitHub CLI
 atuin login                # shell history sync
 mise run gpg-key           # imports the GPG signing key from Bitwarden (prompts for login)
+mise run zen-shortcuts     # Zen keyboard shortcuts: start Zen once and quit it first
 ```
 
 ## New Linux machine
@@ -65,6 +66,7 @@ mise bootstrap             # second run: adds you to the docker group and enable
 gh auth login              # GitHub CLI, also git's credential helper
 atuin login                # shell history sync
 mise run gpg-key           # imports the GPG signing key from Bitwarden (prompts for login)
+mise run zen-shortcuts     # Zen keyboard shortcuts: start Zen once and quit it first
 ```
 
 What differs from macOS:
@@ -122,7 +124,8 @@ again from the new location.
 | `files/` | Files that are copied once instead of linked (`gh` rewrites its own config) |
 | `system/` | Root-owned system files (`/etc/pam.d/sudo_local`) |
 | `vscode/` | VS Code settings, keybindings and the extension list |
-| `mise-tasks/` | Setup scripts: `atuin`, `fisher`, `linux-casks`, `linux-system`, `vscode-extensions`, `gpg-key`, `ssh-key` |
+| `zen/` | Zen Browser's keyboard shortcuts, which the `zen-shortcuts` task copies into the Zen profile |
+| `mise-tasks/` | Setup scripts: `atuin`, `fisher`, `linux-casks`, `linux-system`, `vscode-extensions`, `gpg-key`, `ssh-key`, `zen-shortcuts` |
 | `lib/` | Shell helpers the tasks share (Bitwarden login) |
 
 ## Useful commands
@@ -170,6 +173,11 @@ mise tasks                        # list the setup tasks
   <name>` prints the id.
 - **Add a VS Code extension**: add its id to `vscode/extensions.txt`, then
   `mise run vscode-extensions`.
+- **Change a Zen shortcut**: change it in Zen's settings, then run
+  `mise run zen-shortcuts save` and commit `zen/customKeys.json`. On the other
+  machines: pull, quit Zen, and run `mise run zen-shortcuts`. Zen has to be
+  closed because it reads the file only at startup. In that file `accel` is
+  Cmd on macOS and Ctrl on Linux.
 - **Remap a key on Linux**: change `Options` in `linux/kxkbrc` (names are in
   `/usr/share/X11/xkb/rules/evdev.lst`), then `mise dot apply` and log in
   again.
