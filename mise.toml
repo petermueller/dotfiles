@@ -166,30 +166,37 @@ run_at_load = true
 "brew:bitwarden-cli" = "latest"              # `bw`: the gpg-key and ssh-key tasks read from Bitwarden
 "brew:diffr" = "latest"                      # better diffing tool, used in git config
 "brew:difftastic" = "latest"                 # `difft`, git's diff.external
+"brew:direnv" = "latest"                     # per-directory environments
 "brew:eza" = "latest"                        # better alternative to ls
+"brew:fd" = "latest"                         # find alternative; the fzf.fish plugin searches files with it
 "brew:fish" = { os = "macos" }               # the friendly interactive shell
 "brew:fzf" = { os = "macos" }                # fuzzy-finder
 "brew:gh" = "latest"                         # GitHub's CLI tool
 "brew:git" = { os = "macos" }
+"brew:git-lfs" = "latest"
 "brew:gnupg" = { os = "macos" }
 "brew:gping" = "latest"                      # graphical ping
 "brew:jq" = { os = "macos" }                 # the gpg-key task parses Bitwarden's JSON with it
 "brew:jql" = "latest"                        # JSON tool, inspired by `jq`
 "brew:lima" = { os = "macos" }               # macOS containerd/nerdctl (alternative to Docker Desktop, somewhat)
 "brew:mas" = { os = "macos" }                # Mac App Store CLI, needed for the mas: entries below
+"brew:mkcert" = "latest"                     # local CA; NODE_EXTRA_CA_CERTS in the fish config points at its root cert
 "brew:mmv" = "latest"                        # multi-move
 "brew:nebula" = "latest"                     # overlay network tool built on the Noise Protocol. Similar to TailScale
+"brew:nss" = { os = "macos" }                # certutil, so mkcert can add its CA to Firefox (a Flatpak on Linux, out of its reach)
 "brew:pinentry-mac" = { os = "macos" }       # gpg-agent's pinentry-program
 "brew:postgresql@18" = "latest"
 "brew:procs" = "latest"                      # modern replacement for ps, not backwards compatible
 "brew:reattach-to-user-namespace" = { os = "macos" }
 "brew:ripgrep" = "latest"                    # `rg`
 "brew:scrcpy" = "latest"                     # display and control your Android device
+"brew:shellcheck" = "latest"                 # shell script linter
 "brew:sslscan" = "latest"                    # check SSL/TLS services for supported cipher suites
 "brew:tesseract" = "latest"                  # Optical Character Recognition (OCR) CLI
 "brew:tlrc" = "latest"                       # community maintained TL;DR for CLI tools (Rust client)
 "brew:tmux" = { os = "macos" }
 "brew:unixodbc" = { os = "macos" }
+"brew:uv" = "latest"                         # Python package and project manager
 "brew:wrk" = "latest"                        # multi-threaded HTTP benchmarking tool
 "brew:xh" = "latest"                         # curl/wget alternative
 "brew:xz" = { os = "macos" }                 # compress/decompress .xz format
@@ -230,6 +237,7 @@ run_at_load = true
 "brew-cask:slack" = { os = "macos" }
 "brew-cask:spotify" = { os = "macos" }
 "brew-cask:sqlectron" = { os = "macos" }
+"brew-cask:stats" = { os = "macos" }           # menu bar system monitor
 "brew-cask:telegram" = { os = "macos" }
 "brew-cask:visual-studio-code" = { os = "macos" }
 "brew-cask:zen" = { os = "macos" }             # Zen Browser
