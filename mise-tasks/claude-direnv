@@ -12,9 +12,13 @@ set -eu
 # Claude Code and other tools (atuin) rewrite ~/.claude/settings.json and keep
 # their own hooks in the same lists, so this adds to the lists instead of
 # linking or merging the file. A directory still needs `direnv allow` once.
+#
+# The hooks append to CLAUDE_ENV_FILE, because other SessionStart hooks write
+# to it too (the agent-env plugin adds the mise toolchain). Claude Code empties
+# the file itself before CwdChanged hooks run.
 
 settings="$HOME/.claude/settings.json"
-command='command -v direnv >/dev/null && direnv export bash > "$CLAUDE_ENV_FILE" || true'
+command='command -v direnv >/dev/null && direnv export bash >> "$CLAUDE_ENV_FILE" || true'
 
 if ! command -v jq >/dev/null 2>&1; then
   echo "jq is not installed. Run: mise bootstrap packages apply" >&2
@@ -28,9 +32,11 @@ fi
 new=$(mktemp)
 trap 'rm -f "$new"' EXIT
 jq --arg command "$command" '
+  # Replaces an earlier version of the hook, so a changed command reaches
+  # machines that already have it.
   def with_direnv:
-    if any(.[]?.hooks[]?; (.command // "") | contains("direnv export")) then .
-    else . + [{hooks: [{type: "command", command: $command}]}] end;
+    map(select(any(.hooks[]?; (.command // "") | contains("direnv export")) | not))
+    + [{hooks: [{type: "command", command: $command}]}];
   .hooks.SessionStart = ((.hooks.SessionStart // []) | with_direnv)
   | .hooks.CwdChanged = ((.hooks.CwdChanged // []) | with_direnv)
 ' "$settings" > "$new"
