@@ -1,0 +1,11 @@
+# Read by kerl, which mise uses to compile Erlang from source on Linux (see
+# linux/.config/mise/config.toml). It applies to every Erlang version, also
+# the ones a project pins.
+#
+# OpenSSL and the ncurses headers come from Homebrew (`brew:openssl@3` and
+# `brew:ncurses` in mise.toml): Bazzite ships OpenSSL 4 and no ncurses headers.
+# gcc and make come with the image.
+brew=/home/linuxbrew/.linuxbrew
+KERL_CONFIGURE_OPTIONS="--with-ssl=$brew/opt/openssl@3 --without-javac --without-wx --without-odbc"
+export CPPFLAGS="-I$brew/opt/ncurses/include"
+export LDFLAGS="-L$brew/opt/ncurses/lib"

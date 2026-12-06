@@ -85,6 +85,15 @@ variants = [{ os = "linux", target = "~/.gnupg/gpg-agent.conf" }]
 source = "macos/.config/mise/config.toml"
 variants = [{ os = "macos" }]
 
+[dotfiles."linux/.config/mise/config.toml"]
+source = "linux/.config/mise/config.toml"
+variants = [{ os = "linux", target = "~/.config/mise/config.toml" }]
+
+# Build options for compiling Erlang; macOS installs a prebuilt one.
+[dotfiles."linux/.kerlrc"]
+source = "linux/.kerlrc"
+variants = [{ os = "linux", target = "~/.kerlrc" }]
+
 [dotfiles."~/Library/KeyBindings/DefaultKeyBinding.dict"]
 source = "macos/Library/KeyBindings/DefaultKeyBinding.dict"
 variants = [{ os = "macos" }]
@@ -207,14 +216,16 @@ run_at_load = true
 "brew:flyctl" = "latest"                     # Fly.io's CLI
 
 # build dependencies for compiling language runtimes (erlang, ruby, …)
-# macOS only: nothing is compiled on the Linux machine yet
+# Linux compiles Erlang with the image's own toolchain and needs only OpenSSL
+# and ncurses from here (see linux/.kerlrc)
 "brew:autoconf" = { os = "macos" }
 "brew:automake" = { os = "macos" }
 "brew:coreutils" = { os = "macos" }
 "brew:libtool" = { os = "macos" }
 "brew:libxslt" = { os = "macos" }
 "brew:libyaml" = { os = "macos" }
-"brew:openssl@3" = { os = "macos" }
+"brew:ncurses" = { os = "linux" }             # headers for the Erlang build; macOS ships them
+"brew:openssl@3" = "latest"
 "brew:readline" = { os = "macos" }
 
 # apps

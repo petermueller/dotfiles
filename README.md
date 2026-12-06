@@ -79,6 +79,10 @@ What differs from macOS:
 - **Command-line tools** are the same Homebrew formulae, in
   `/home/linuxbrew/.linuxbrew`. Tools the image ships are not installed again.
 - **Caps Lock as Control** is an xkb option in Plasma's `kxkbrc`.
+- **Erlang** is compiled from source by mise, which takes about two minutes.
+  mise's prebuilt Linux builds are made for Ubuntu and their crypto library
+  does not load on Fedora. `~/.kerlrc` points the build at Homebrew's OpenSSL
+  and ncurses. The tool versions are in `linux/.config/mise/config.toml`.
 - **Containers**: Docker Engine, layered onto the image, instead of Docker
   Desktop. It runs natively, so there is no VM. The `linux-system` task adds
   you to the `docker` group and enables `docker.socket`.
